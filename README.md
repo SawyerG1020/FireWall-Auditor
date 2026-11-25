@@ -96,15 +96,15 @@ Week	Goal
 3	All checks, severity, explanations, and CLI working end to end
 4	Run the evaluation, apply fixes and re-run, fix bugs, write final report
 Repo layout
-.
-├── README.md
-├── audit.py          # CLI entry point (Part 3)
-├── parser.py         # Part 1
-├── checks.py         # Part 2
-├── report.py         # Part 3
-├── samples/          # Part 4: good, sloppy, insecure rulesets
-├── tests/            # tests from all parts
-└── results/          # Part 4: evaluation output
+
+    ├── README.md
+    ├── audit.py          # CLI entry point (Part 3)
+    ├── parser.py         # Part 1
+    ├── checks.py         # Part 2
+    ├── report.py         # Part 3
+    ├── samples/          # Part 4: good, sloppy, insecure rulesets
+    ├── tests/            # tests from all parts
+    └── results/          # Part 4: evaluation output
 Usage
 python audit.py samples/sloppy.rules
 Success criteria
