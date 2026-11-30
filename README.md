@@ -38,7 +38,7 @@ Finding object: a simple Python class or dict that each check outputs (fields: t
 
 Agree on these two shapes in week 1 and don't change them without telling the group.
 
-Part 1: Parser and rule model — Sawyer Guarisco
+Part 1: Parser and rule model — DONE
 
 Goal: read an iptables ruleset and turn each rule into a structured Rule object.
 
@@ -50,7 +50,7 @@ Write a few unit tests for the parser.
 
 Deliverable: parser.py plus tests. Output is an ordered list of Rule objects.
 
-Part 2: Detection checks — Drake Potier
+Part 2: Detection checks — DONE
 
 Goal: find the three kinds of risky rules.
 
