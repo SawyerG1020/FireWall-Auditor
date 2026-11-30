@@ -1,4 +1,4 @@
-# FirewWall-Auditer
+# FireWall-Auditer
 Security Project #2
 
 Firewall Rule Auditor
