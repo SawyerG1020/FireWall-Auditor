@@ -1,0 +1,4 @@
+Firewall Rule Audit
+Parsed rules: 7
+Findings: 0
+Summary: Critical: 0, High: 0, Medium: 0, Low: 0

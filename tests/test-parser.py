@@ -77,6 +77,45 @@ class ParserTests(unittest.TestCase):
         got = [(r.chain, r.position) for r in parse_text(text).rules]
         self.assertEqual(got, [("INPUT", 1), ("OUTPUT", 1), ("INPUT", 2)])
 
+    # Tests for bugs found by parsing a realistic iptables-save dump.
+
+    def test_only_filter_table_is_read(self):
+        # The nat table reuses names like INPUT, so it must not overwrite
+        # the filter policy or take rule positions.
+        text = (
+            "*filter\n"
+            ":INPUT DROP [0:0]\n"
+            "-A INPUT -p tcp --dport 22 -j ACCEPT\n"
+            "COMMIT\n"
+            "*nat\n"
+            ":INPUT ACCEPT [0:0]\n"
+            ":PREROUTING ACCEPT [0:0]\n"
+            "-A INPUT -j ACCEPT\n"
+            "COMMIT\n"
+        )
+        ruleset = parse_text(text)
+        self.assertEqual(ruleset.policies, {"INPUT": "DROP"})
+        self.assertEqual(len(ruleset.rules), 1)
+        self.assertEqual(len(ruleset.warnings), 1)  # one warning for the skipped table
+
+    def test_comment_is_not_an_extra_condition(self):
+        rule = parse_text('-A INPUT -p tcp --dport 22 -m comment --comment "allow ssh" -j ACCEPT').rules[0]
+        self.assertFalse(rule.has_extra)
+        self.assertEqual(rule.target, "ACCEPT")
+
+    def test_protocol_number_becomes_name(self):
+        rule = parse_text("-A INPUT -p 6 --dport 80 -j ACCEPT").rules[0]
+        self.assertEqual(rule.protocol, "tcp")
+
+    def test_goto_and_long_jump_set_the_target(self):
+        rules = parse_text("-A INPUT -g LOGDROP\n-A INPUT --jump DROP\n").rules
+        self.assertEqual([r.target for r in rules], ["LOGDROP", "DROP"])
+
+    def test_ipv6_is_skipped(self):
+        ruleset = parse_text("-A INPUT -s 2001:db8::/32 -j DROP\n")
+        self.assertEqual(ruleset.rules, [])
+        self.assertEqual(len(ruleset.warnings), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

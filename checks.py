@@ -40,6 +40,15 @@ def check_permissive(ruleset):
 
     return findings
 
+#True if two rules match the same traffic and take the same action
+def same_match(rule, earlier):
+    return (rule.chain == earlier.chain and
+            rule.protocol == earlier.protocol and
+            rule.source == earlier.source and
+            rule.destination == earlier.destination and
+            rule.dports == earlier.dports and
+            rule.target == earlier.target)
+
 def check_duplicates(ruleset):
     findings = []
 
@@ -50,13 +59,8 @@ def check_duplicates(ruleset):
             if rule.has_extra or earlier.has_extra:
                 continue
 
-         #Compare the rule fields
-            if (rule.chain == earlier.chain and
-                rule.protocol == earlier.protocol and
-                rule.source == earlier.source and
-                rule.destination == earlier.destination and
-                rule.dports == earlier.dports and
-                rule.target == earlier.target):
+            #Compare the rule fields
+            if same_match(rule, earlier):
 
                 findings.append(Finding(
                     type="duplicate",
@@ -104,6 +108,11 @@ def check_shadowed(ruleset):
 
             if earlier.target not in ("ACCEPT", "DROP", "REJECT"):
                 continue
+
+            #Exact duplicates are already reported by check_duplicates,
+            #so don't report them a second time as shadowed
+            if same_match(rule, earlier):
+                break
 
             if (earlier.protocol == "all" or
                 earlier.protocol == rule.protocol):

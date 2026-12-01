@@ -1,0 +1,21 @@
+# insecure.rules after applying the auditor's recommended fixes
+# - INPUT and FORWARD default policies changed from ACCEPT to DROP
+# - INPUT 1 and INPUT 5 ("-A INPUT -j ACCEPT") removed
+# - FORWARD 1 ("-A FORWARD -j ACCEPT") removed
+# - OUTPUT 1: outbound TCP limited to port 443 (was every port)
+# - OUTPUT 5: duplicate DNS rule removed
+
+*filter
+:INPUT DROP [0:0]
+:FORWARD DROP [0:0]
+:OUTPUT DROP [0:0]
+
+-A INPUT -p tcp -s 192.168.1.50/32 -d 192.168.1.100/32 --dport 22 -j DROP
+-A INPUT -p tcp -s 192.168.1.0/24 -d 192.168.1.100/32 --dport 23 -j DROP
+-A INPUT -p tcp -s 192.168.1.0/24 -d 192.168.1.100/32 --dport 443 -j ACCEPT
+-A FORWARD -s 10.0.0.0/8 -d 192.168.1.0/24 -j DROP
+-A OUTPUT -p tcp -s 192.168.1.100/32 -d 192.168.1.200/32 --dport 443 -j ACCEPT
+-A OUTPUT -p tcp -s 192.168.1.100/32 -d 192.168.1.200/32 -m multiport --dports 23,445 -j DROP
+-A OUTPUT -p udp -s 192.168.1.100/32 -d 192.168.1.1/32 --dport 53 -j ACCEPT
+
+COMMIT

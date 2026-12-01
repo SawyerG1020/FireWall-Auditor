@@ -1,0 +1,21 @@
+# sloppy.rules after applying the auditor's recommended fixes
+# - INPUT 1: SSH limited to the local network (was open to any source)
+# - INPUT 2: the SSH DROP moved above the SSH ACCEPT so it can run
+# - INPUT 4: duplicate HTTPS rule removed
+# - INPUT 6: the port 8080 DROP moved above the 8000:9000 ACCEPT so it can run
+# - OUTPUT 1: DNS limited to the local DNS server (was any destination)
+
+*filter
+:INPUT DROP [0:0]
+:FORWARD DROP [0:0]
+:OUTPUT DROP [0:0]
+
+-A INPUT -p tcp -s 192.168.1.50/32 -d 192.168.1.100/32 --dport 22 -j DROP
+-A INPUT -p tcp -s 192.168.1.0/24 -d 192.168.1.100/32 --dport 22 -j ACCEPT
+-A INPUT -p tcp -s 192.168.1.0/24 -d 192.168.1.100/32 --dport 443 -j ACCEPT
+-A INPUT -p tcp -s 192.168.1.0/24 -d 192.168.1.100/32 --dport 8080 -j DROP
+-A INPUT -p tcp -s 192.168.1.0/24 -d 192.168.1.100/32 --dport 8000:9000 -j ACCEPT
+-A OUTPUT -p udp -s 192.168.1.100/32 -d 192.168.1.1/32 --dport 53 -j ACCEPT
+-A OUTPUT -p tcp -s 192.168.1.100/32 -d 192.168.1.200/32 --dport 443 -j ACCEPT
+
+COMMIT

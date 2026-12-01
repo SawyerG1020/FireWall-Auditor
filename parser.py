@@ -1,7 +1,11 @@
 import ipaddress
+import shlex
 from dataclasses import dataclass, field
 
 ANY_ADDRESS = (0, 2**32 - 1)
+
+# iptables save sometimes writes protocol numbers instead of names.
+PROTOCOL_NUMBERS = {"1": "icmp", "6": "tcp", "17": "udp"}
 
 
 @dataclass
@@ -31,7 +35,8 @@ def parse_address(text):
     """'10.0.0.0/8', '1.2.3.4', or 'any' -> (start, end) numbers."""
     if text.lower() == "any":
         return ANY_ADDRESS
-    network = ipaddress.ip_network(text, strict=False)   # raises ValueError if bad
+    # IPv4Network (not ip_network) so IPv6 addresses raise ValueError and get skipped
+    network = ipaddress.IPv4Network(text, strict=False)   # raises ValueError if bad
     return int(network.network_address), int(network.broadcast_address)
 
 
@@ -50,14 +55,16 @@ def parse_ports(text):
 
 
 def parse_rule(line, position, line_no):
-    words = line.split()
+    # shlex keeps quoted text together, so --comment "allow ssh" stays one word.
+    words = shlex.split(line)
     rule = Rule(position=position, chain=words[1], raw=line, line_no=line_no)
 
     i = 2
     while i < len(words):
         word = words[i]
         if word == "-p":
-            rule.protocol = words[i + 1].lower()
+            protocol = words[i + 1].lower()
+            rule.protocol = PROTOCOL_NUMBERS.get(protocol, protocol)
             i += 2
         elif word == "-s":
             rule.source = parse_address(words[i + 1])
@@ -68,11 +75,14 @@ def parse_rule(line, position, line_no):
         elif word in ("--dport", "--dports"):
             rule.dports = parse_ports(words[i + 1])
             i += 2
-        elif word == "-j":
+        elif word in ("-j", "--jump", "-g", "--goto"):
+            # -g (goto) also sends the packet to another chain
             rule.target = words[i + 1]
             i += 2
         elif word == "-m" and words[i + 1] in ("tcp", "udp", "multiport"):
             i += 2   # these just describe ports
+        elif word == "-m" and words[i + 1] == "comment":
+            i += 4   
         else:
             rule.has_extra = True   
             i += 1
@@ -83,12 +93,23 @@ def parse_rule(line, position, line_no):
 def parse_text(text):
     result = Ruleset()
     count_per_chain = {}
+    table = "filter"   # files without a *table line are treated as the filter table
 
     for line_no, line in enumerate(text.splitlines(), start=1):
         line = line.strip()
 
-        # Ignore blank lines, comments, table names (*filter) and COMMIT.
-        if not line or line.startswith(("#", "*")) or line == "COMMIT":
+        # Ignore blank lines, comments and COMMIT.
+        if not line or line.startswith("#") or line == "COMMIT":
+            continue
+
+        if line.startswith("*"):
+            table = line[1:]
+            if table != "filter":
+                result.warnings.append(
+                    f"line {line_no}: skipped table {line} (only the filter table is audited)")
+            continue
+
+        if table != "filter":
             continue
 
         if line.startswith(":"):

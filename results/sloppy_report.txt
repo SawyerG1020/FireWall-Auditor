@@ -1,0 +1,24 @@
+Firewall Rule Audit
+Parsed rules: 8
+Findings: 5
+Summary: Critical: 2, High: 2, Medium: 0, Low: 1
+
+[Critical] Shadowed (INPUT rule positions 1, 2)
+  Explanation: Rule 1 matches all traffic covered by rule 2 and takes the ACCEPT action first.
+  Recommended fix: If rule 2 should take priority, move it before rule 1 or narrow rule 1. Remove rule 2 if it is redundant.
+
+[Critical] Shadowed (INPUT rule positions 5, 6)
+  Explanation: Rule 5 matches all traffic covered by rule 6 and takes the ACCEPT action first.
+  Recommended fix: If rule 6 should take priority, move it before rule 5 or narrow rule 5. Remove rule 6 if it is redundant.
+
+[High] Permissive Rule (INPUT rule positions 1)
+  Explanation: This ACCEPT rule leaves at least one checked field unrestricted. Additional rule conditions may limit which traffic actually matches.
+  Recommended fix: Review the rule and restrict addresses, protocol, or destination ports to what the service requires.
+
+[High] Permissive Rule (OUTPUT rule positions 1)
+  Explanation: This ACCEPT rule leaves at least one checked field unrestricted. Additional rule conditions may limit which traffic actually matches.
+  Recommended fix: Review the rule and restrict addresses, protocol, or destination ports to what the service requires.
+
+[Low] Duplicate (INPUT rule positions 3, 4)
+  Explanation: Rule 4 repeats the match criteria and action of rule 3.
+  Recommended fix: Verify the rules are equivalent, then remove rule 4.
