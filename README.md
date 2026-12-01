@@ -74,6 +74,26 @@ Write findings to a log file, reusing the alert-logging approach from SecureFile
 
 Deliverable: audit.py (CLI) and report.py. Ties Parts 1 and 2 together end to end.
 
+#### Severity rules
+
+| Severity | When it applies |
+| --- | --- |
+| Critical | A default policy accepts unmatched traffic, or an earlier ACCEPT rule shadows a later DROP or REJECT rule. |
+| High | An ACCEPT rule leaves at least one checked field unrestricted. |
+| Medium | An earlier rule shadows a later rule in any other case. |
+| Low | A rule duplicates an earlier rule. |
+
+The report lists findings from highest to lowest severity and includes an explanation,
+a recommended fix, and counts by severity.
+
+```text
+python audit.py path/to/ruleset.rules
+python audit.py path/to/ruleset.rules --output report.txt --log audit.log
+```
+
+By default, the report prints to the terminal. Use `--output` to save it to a file.
+Each run appends a timestamped report to `audit.log` unless `--log` specifies a different path.
+
 Part 4: Test rulesets and evaluation — Charlie Kemner
 
 Goal: prove the tool's results can be trusted.
