@@ -1,0 +1,33 @@
+# Poorly maintained firewall ruleset
+# Contains permissive, duplicate, and shadowed rules
+
+*filter
+:INPUT DROP [0:0]
+:FORWARD DROP [0:0]
+:OUTPUT DROP [0:0]
+
+# Allow SSH from any source
+-A INPUT -p tcp -d 192.168.1.100/32 --dport 22 -j ACCEPT
+
+# Attempt to block SSH from a specific host
+-A INPUT -p tcp -s 192.168.1.50/32 -d 192.168.1.100/32 --dport 22 -j DROP
+
+# Allow HTTPS from the local network
+-A INPUT -p tcp -s 192.168.1.0/24 -d 192.168.1.100/32 --dport 443 -j ACCEPT
+
+# Duplicate HTTPS rule
+-A INPUT -p tcp -s 192.168.1.0/24 -d 192.168.1.100/32 --dport 443 -j ACCEPT
+
+# Allow a range of application ports
+-A INPUT -p tcp -s 192.168.1.0/24 -d 192.168.1.100/32 --dport 8000:9000 -j ACCEPT
+
+# Attempt to block a port within that range
+-A INPUT -p tcp -s 192.168.1.0/24 -d 192.168.1.100/32 --dport 8080 -j DROP
+
+# Allow DNS to any destination
+-A OUTPUT -p udp -s 192.168.1.100/32 --dport 53 -j ACCEPT
+
+# Legitimate outbound HTTPS rule
+-A OUTPUT -p tcp -s 192.168.1.100/32 -d 192.168.1.200/32 --dport 443 -j ACCEPT
+
+COMMIT

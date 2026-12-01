@@ -1,0 +1,43 @@
+# Severely misconfigured firewall ruleset
+# Contains permissive policies, unrestricted access,
+# duplicate rules, and shadowed security restrictions
+
+*filter
+:INPUT ACCEPT [0:0]
+:FORWARD ACCEPT [0:0]
+:OUTPUT DROP [0:0]
+
+# Allow all incoming traffic
+-A INPUT -j ACCEPT
+
+# Attempt to block SSH from a specific host
+-A INPUT -p tcp -s 192.168.1.50/32 -d 192.168.1.100/32 --dport 22 -j DROP
+
+# Attempt to block Telnet traffic
+-A INPUT -p tcp -s 192.168.1.0/24 -d 192.168.1.100/32 --dport 23 -j DROP
+
+# Allow HTTPS from the local network
+-A INPUT -p tcp -s 192.168.1.0/24 -d 192.168.1.100/32 --dport 443 -j ACCEPT
+
+# Duplicate unrestricted incoming traffic rule
+-A INPUT -j ACCEPT
+
+# Allow unrestricted forwarding
+-A FORWARD -j ACCEPT
+
+# Attempt to block forwarding from a specific subnet
+-A FORWARD -s 10.0.0.0/8 -d 192.168.1.0/24 -j DROP
+
+# Allow outbound TCP traffic on any port
+-A OUTPUT -p tcp -s 192.168.1.100/32 -d 192.168.1.200/32 -j ACCEPT
+
+# Attempt to block specific outbound TCP ports
+-A OUTPUT -p tcp -s 192.168.1.100/32 -d 192.168.1.200/32 -m multiport --dports 23,445 -j DROP
+
+# Allow DNS to a specific server
+-A OUTPUT -p udp -s 192.168.1.100/32 -d 192.168.1.1/32 --dport 53 -j ACCEPT
+
+# Duplicate DNS rule
+-A OUTPUT -p udp -s 192.168.1.100/32 -d 192.168.1.1/32 --dport 53 -j ACCEPT
+
+COMMIT
