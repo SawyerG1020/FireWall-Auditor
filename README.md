@@ -41,9 +41,16 @@ Each finding has a severity (Critical, High, Medium, or Low), a plain-language e
    ```text
    python tests/test-parser.py
    python tests/test-checks.py
+   ```
+
+   Each test file prints `OK` when every test passes.
+
+6. Run the evaluation:
+
+   ```text
    python evaluate.py
    ```
 
-   The test files print `OK` when every test passes. `evaluate.py` prints `All parser evaluations passed.`
+   This compares the tool's findings on the three sample rulesets to the findings we wrote by hand beforehand in `samples/expected_findings.md`. For each ruleset it lists what was **found**, **missed**, and the **false alarms**, then prints a summary table. It also re-checks the fixed rulesets in `results/fixed/` and shows the number of findings before and after the fixes.
 
 Each run of `audit.py` also adds a copy of its report to `audit.log`.
