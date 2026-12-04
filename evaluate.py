@@ -1,6 +1,6 @@
 """Part 4 evaluation: compare the auditor's findings to the expected findings.
 """
-
+from pathlib import Path
 from checks import check_duplicates, check_permissive, check_shadowed
 from parser import parse_file
 
