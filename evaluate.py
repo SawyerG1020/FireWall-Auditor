@@ -1,10 +1,5 @@
 """Part 4 evaluation: compare the auditor's findings to the expected findings.
-
-The expected findings were written by hand in samples/expected_findings.md
-before the tool was run. This script reads that file, runs the same checks
-that audit.py runs, and prints what was found, missed, and falsely flagged.
 """
-from pathlib import Path
 
 from checks import check_duplicates, check_permissive, check_shadowed
 from parser import parse_file
@@ -16,11 +11,7 @@ FIXED = ["sloppy_fixed.rules", "insecure_fixed.rules"]
 
 
 def load_expected():
-    """Read the tables in expected_findings.md into {file: set of findings}.
 
-    Each finding is (chain, type, rule), for example ("INPUT", "shadowed", "2").
-    Default-policy findings use "Default" as the rule, like the .md file does.
-    """
     expected = {name: set() for name in SAMPLES}
     current = None
     for line in EXPECTED_FILE.read_text(encoding="utf-8").splitlines():
@@ -38,7 +29,6 @@ def load_expected():
 
 
 def tool_findings(path):
-    """Run the three checks and turn each finding into (chain, type, rule)."""
     ruleset = parse_file(path)
     found = set()
     for f in check_permissive(ruleset) + check_duplicates(ruleset) + check_shadowed(ruleset):
